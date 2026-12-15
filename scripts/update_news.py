@@ -257,7 +257,7 @@ def save_state(state: dict) -> None:
                 [],
             )
         )
-    )[-1000:]
+    )
 
     STATE_FILE.write_text(
         json.dumps(
@@ -1315,10 +1315,9 @@ def main() -> int:
                 "Article creation failed: "
                 + str(error)
             )
+            raise
 
-    state["seen"] = list(
-        seen
-    )
+    state["seen"] = list(dict.fromkeys(state.get('seen', []) + [a['url'] for a in new_articles if a['url'] in seen]))
 
     save_state(
         state
