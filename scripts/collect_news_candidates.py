@@ -48,7 +48,7 @@ def main():
                 item["video_plan"] = ["Show original vendor announcement and date", "Identify affected version from vendor documentation", "Demonstrate only documented settings on a test device", "Capture before and after evidence", "Explain limitations and rollback"]
                 item["video_length_minutes"] = "5–8"
                 item["powershell_read_only"] = ["Get-ComputerInfo | Select-Object WindowsProductName, WindowsVersion, OsBuildNumber"] if publisher == "Microsoft" else []
-                kb = re.search(r"\\bKB(\\d{6,8})\\b", item["title"], re.I)
+                kb = re.search(r"\bKB(\d{6,8})\b", item["title"], re.I)
                 if kb and publisher == "Microsoft":
                     item["powershell_read_only"].append("Get-HotFix -Id KB" + kb.group(1))
                 item["command_scope"] = "Read-only local inventory, not a vendor-verified fix; no PowerShell command required for mobile announcements"
