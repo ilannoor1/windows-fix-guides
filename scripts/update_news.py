@@ -12,6 +12,9 @@ import xml.etree.ElementTree as ET
 from datetime import datetime, timezone
 from email.utils import parsedate_to_datetime
 from pathlib import Path
+from zoneinfo import ZoneInfo
+
+NEWS_TIMEZONE = ZoneInfo('Asia/Qatar')
 from urllib.parse import urlparse
 
 
@@ -52,6 +55,10 @@ SOURCES = [
 
 def log(message: str) -> None:
     print(f"[UniTech LK] {message}")
+
+
+def safe_json(value: object) -> str:
+    return json.dumps(value).replace('<', '\\u003c').replace('>', '\\u003e').replace('&', '\\u0026')
 
 
 def escape(value: object) -> str:
@@ -166,50 +173,23 @@ def host_allowed(
         return False
 
 
-def parse_date(value: str) -> datetime:
-
+def parse_date(value: str) -> datetime | None:
     if not value:
-        return datetime.now(timezone.utc)
-
+        return None
     try:
-
         dt = parsedate_to_datetime(value)
-
-        if dt.tzinfo is None:
-            dt = dt.replace(
-                tzinfo=timezone.utc
-            )
-
-        return dt.astimezone(
-            timezone.utc
-        )
-
     except Exception:
-        pass
+        try:
+            dt = datetime.fromisoformat(value.replace("Z", "+00:00"))
+        except Exception:
+            return None
+    if dt is None or dt.tzinfo is None:
+        return None
+    return dt.astimezone(timezone.utc)
 
-    try:
 
-        dt = datetime.fromisoformat(
-            value.replace(
-                "Z",
-                "+00:00",
-            )
-        )
-
-        if dt.tzinfo is None:
-            dt = dt.replace(
-                tzinfo=timezone.utc
-            )
-
-        return dt.astimezone(
-            timezone.utc
-        )
-
-    except Exception:
-
-        return datetime.now(
-            timezone.utc
-        )
+def is_today(dt: datetime | None, now: datetime) -> bool:
+    return dt is not None and dt <= now and dt.astimezone(NEWS_TIMEZONE).date() == now.astimezone(NEWS_TIMEZONE).date()
 
 
 def display_date(dt: datetime) -> str:
@@ -310,7 +290,10 @@ def download(url: str) -> bytes:
         timeout=30,
     ) as response:
 
-        return response.read()
+        data = response.read(5_000_001)
+        if len(data) > 5_000_000:
+            raise ValueError('Feed exceeds size limit')
+        return data
 
 
 def local_name(tag: str) -> str:
@@ -447,6 +430,11 @@ def parse_feed(source: dict) -> list[dict]:
 
             continue
 
+        published = parse_date(published_raw)
+        if published is None:
+            log('Skipped article with unverified date: ' + url)
+            continue
+
         articles.append(
             {
                 "title": clean_text(
@@ -456,9 +444,7 @@ def parse_feed(source: dict) -> list[dict]:
                 "summary": shorten(
                     description
                 ),
-                "published": parse_date(
-                    published_raw
-                ),
+                "published": published,
                 "source": source["name"],
                 "publisher": source[
                     "publisher"
@@ -606,13 +592,13 @@ def create_article_page(
   {{
     "@context": "https://schema.org",
     "@type": "NewsArticle",
-    "headline": {json.dumps(title)},
-    "datePublished": {json.dumps(iso_datetime(published))},
-    "dateModified": {json.dumps(iso_datetime(published))},
+    "headline": {safe_json(title)},
+    "datePublished": {safe_json(iso_datetime(published))},
+    "dateModified": {safe_json(iso_datetime(published))},
     "inLanguage": "en",
     "mainEntityOfPage": {{
       "@type": "WebPage",
-      "@id": {json.dumps(canonical)}
+      "@id": {safe_json(canonical)}
     }},
     "author": {{
       "@type": "Organization",
@@ -624,7 +610,7 @@ def create_article_page(
       "name": "UniTech LK",
       "url": "https://unitechlk.com/"
     }},
-    "isBasedOn": {json.dumps(source_url)}
+    "isBasedOn": {safe_json(source_url)}
   }}
   </script>
 
@@ -901,13 +887,10 @@ def find_all_generated_articles() -> list[dict]:
             )
 
         else:
+            continue
 
-            published = (
-                datetime.fromtimestamp(
-                    page.stat().st_mtime,
-                    tz=timezone.utc,
-                )
-            )
+        if published is None:
+            continue
 
         articles.append(
             {
@@ -1048,7 +1031,7 @@ def update_windows_index() -> None:
 
     new_document = re.sub(
         pattern,
-        replacement,
+        lambda match: replacement,
         document,
         count=1,
         flags=re.S,
@@ -1204,6 +1187,7 @@ def update_sitemap() -> None:
             "Sitemap update failed: "
             + str(error)
         )
+        raise
 
 
 def main() -> int:
@@ -1223,6 +1207,7 @@ def main() -> int:
     )
 
     all_articles = []
+    failed_sources = 0
 
     for source in SOURCES:
 
@@ -1233,12 +1218,16 @@ def main() -> int:
             )
 
         except Exception as error:
+            failed_sources += 1
 
             log(
                 f"Source failed: "
                 f"{source['name']}: "
                 f"{error}"
             )
+
+    if failed_sources:
+        return 1
 
     if not all_articles:
 
@@ -1268,50 +1257,15 @@ def main() -> int:
     )
 
 
-    if not state.get(
-        "initialized",
-        False,
-    ):
-
-        log(
-            "First run detected. "
-            "Establishing RSS baseline."
-        )
-
-        for article in all_articles:
-
-            seen.add(
-                article["url"]
-            )
-
-        state["seen"] = list(
-            seen
-        )
-
-        state["initialized"] = True
-
-        save_state(
-            state
-        )
-
-        update_windows_index()
-
-        update_sitemap()
-
-        log(
-            "Baseline complete. "
-            "No historical articles "
-            "were automatically published."
-        )
-
-        return 0
-
+    now = datetime.now(NEWS_TIMEZONE)
+    state['initialized'] = True
 
     new_articles = [
         article
         for article in all_articles
         if article["url"]
         not in seen
+        and is_today(article['published'], now)
     ]
 
     new_articles.sort(
