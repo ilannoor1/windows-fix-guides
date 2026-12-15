@@ -10,8 +10,8 @@ FEEDS = [
  ("Windows Blog", "Microsoft", "https://blogs.windows.com/feed/", {"blogs.windows.com"}),
  ("Microsoft Security", "Microsoft", "https://www.microsoft.com/en-us/security/blog/feed/", {"www.microsoft.com"}),
  ("Apple Newsroom", "Apple", "https://www.apple.com/newsroom/rss-feed.rss", {"www.apple.com"}),
- ("Android Developers", "Google", "https://android-developers.googleblog.com/feeds/posts/default", {"android-developers.googleblog.com"}),
- ("Debian Security", "Debian", "https://www.debian.org/security/dsa", {"www.debian.org"}),
+ ("Android Developers", "Google", "https://android-developers.googleblog.com/feeds/posts/default", {"android-developers.googleblog.com","android-developers.blogspot.com"}),
+ ("Debian Security", "Debian", "https://www.debian.org/security/dsa.rdf", {"www.debian.org"}),
  ("Samsung Newsroom", "Samsung", "https://news.samsung.com/global/feed", {"news.samsung.com"}),
  ("Cisco Security", "Cisco", "https://sec.cloudapps.cisco.com/security/center/psirtrss20/CiscoSecurityAdvisory.xml", {"sec.cloudapps.cisco.com","tools.cisco.com","www.cisco.com"}),
 ]
@@ -34,7 +34,7 @@ def main():
     for name, publisher, feed, hosts in FEEDS:
         try:
             articles = parse_feed(dict(name=name,publisher=publisher,feed=feed,allowed_hosts=hosts))
-            status.append(dict(source=name, status="parsed", entries=len(articles)))
+            status.append(dict(source=name, status="parsed" if articles else "empty_or_unsupported", entries=len(articles)))
             for item in articles:
                 if not is_today(item["published"], now) or item["url"] in seen:
                     continue
@@ -51,7 +51,7 @@ def main():
             status.append(dict(source=name,status="failed",error=str(exc)))
     Path("news-review.json").write_text(json.dumps(dict(date=now.date().isoformat(),sources=status,candidates=candidates,unimplemented_portals=REVIEW_PORTALS),indent=2,ensure_ascii=False),encoding="utf-8")
     print(json.dumps(status,indent=2))
-    return int(any(s["status"]=="failed" for s in status))
+    return int(any(s["status"]!="parsed" for s in status))
 
 if __name__ == "__main__":
     raise SystemExit(main())
