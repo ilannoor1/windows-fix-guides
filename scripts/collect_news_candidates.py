@@ -1,0 +1,57 @@
+"""Collect same-day official-source candidates for editorial review; never publish automatically."""
+import json
+from datetime import datetime
+from pathlib import Path
+from update_news import parse_feed, is_today, NEWS_TIMEZONE
+
+# Candidate RSS endpoints; connectivity must be verified in CI.
+FEEDS = [
+ ("WhatsApp / Meta Newsroom", "Meta", "https://about.fb.com/news/category/whatsapp/feed/", {"about.fb.com"}),
+ ("Windows Blog", "Microsoft", "https://blogs.windows.com/feed/", {"blogs.windows.com"}),
+ ("Microsoft Security", "Microsoft", "https://www.microsoft.com/en-us/security/blog/feed/", {"www.microsoft.com"}),
+ ("Apple Newsroom", "Apple", "https://www.apple.com/newsroom/rss-feed.rss", {"www.apple.com"}),
+ ("Android Developers", "Google", "https://android-developers.googleblog.com/feeds/posts/default", {"android-developers.googleblog.com"}),
+ ("Debian Security", "Debian", "https://www.debian.org/security/dsa", {"www.debian.org"}),
+ ("Samsung Newsroom", "Samsung", "https://news.samsung.com/global/feed", {"news.samsung.com"}),
+ ("Cisco Security", "Cisco", "https://sec.cloudapps.cisco.com/security/center/psirtrss20/CiscoSecurityAdvisory.xml", {"sec.cloudapps.cisco.com","tools.cisco.com","www.cisco.com"}),
+]
+# These portals need dedicated lifecycle adapters; do not claim they are monitored.
+REVIEW_PORTALS = [
+ "https://blog.whatsapp.com/",
+ "https://learn.microsoft.com/lifecycle/",
+ "https://www.cisco.com/c/en/us/products/eos-eol-listing.html",
+ "https://support.avaya.com/",
+ "https://support.juniper.net/",
+ "https://www.tp-link.com/en/support/",
+ "https://security.paloaltonetworks.com/",
+ "https://support.apple.com/",
+ "https://source.android.com/docs/security/bulletin",
+]
+
+def main():
+    now = datetime.now(NEWS_TIMEZONE)
+    candidates, status, seen = [], [], set()
+    for name, publisher, feed, hosts in FEEDS:
+        try:
+            articles = parse_feed(dict(name=name,publisher=publisher,feed=feed,allowed_hosts=hosts))
+            status.append(dict(source=name, status="parsed", entries=len(articles)))
+            for item in articles:
+                if not is_today(item["published"], now) or item["url"] in seen:
+                    continue
+                seen.add(item["url"])
+                item["published"] = item["published"].isoformat()
+                item["verification"] = "Official feed candidate; verify original page date, significance, versions and release status before publication"
+                item["youtube_title_draft"] = item["title"]
+                item["thumbnail_draft"] = "OFFICIAL TECH UPDATE"
+                item["video_plan"] = ["Show original vendor announcement and date", "Identify affected version from vendor documentation", "Demonstrate only documented settings on a test device", "Capture before and after evidence", "Explain limitations and rollback"]
+                item["video_length_minutes"] = "5–8"
+                item["powershell_read_only"] = ["Get-ComputerInfo | Select-Object WindowsProductName, WindowsVersion, OsBuildNumber"] if publisher == "Microsoft" else []
+                candidates.append(item)
+        except Exception as exc:
+            status.append(dict(source=name,status="failed",error=str(exc)))
+    Path("news-review.json").write_text(json.dumps(dict(date=now.date().isoformat(),sources=status,candidates=candidates,unimplemented_portals=REVIEW_PORTALS),indent=2,ensure_ascii=False),encoding="utf-8")
+    print(json.dumps(status,indent=2))
+    return int(any(s["status"]=="failed" for s in status))
+
+if __name__ == "__main__":
+    raise SystemExit(main())
