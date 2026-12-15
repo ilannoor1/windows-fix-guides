@@ -1,0 +1,58 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Python Code Examples and Version Support | UniTech LK</title><meta name="description" content="Python administration and automation code examples, version support, installation and prerequisites."><link rel="canonical" href="https://unitechlk.com/python-codes/"><link rel="stylesheet" href="/assets/style.css"><style>pre{overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere}article{margin-bottom:1rem}</style></head><body><header><div class="container"><a href="/">UniTech LK</a></div></header><main class="container"><h1>Python code library</h1><p>Examples target CPython 3.11 through 3.15, with standard library dependencies unless noted. Compatibility is based on documented APIs, not execution on every version. Use a supported interpreter and current security updates.</p><h2>Version support — reviewed 15 December 2026</h2><table><thead><tr><th>Version</th><th>Maintenance</th><th>Scheduled end of support</th></tr></thead><tbody><tr><td>3.15</td><td>Bug fixes</td><td>October 2031</td></tr><tr><td>3.14</td><td>Bug fixes</td><td>October 2030</td></tr><tr><td>3.13</td><td>Security fixes</td><td>October 2029</td></tr><tr><td>3.12</td><td>Security fixes</td><td>October 2028</td></tr><tr><td>3.11</td><td>Security fixes</td><td>October 2027</td></tr><tr><td>3.10 and older</td><td>End of life</td><td>Already ended</td></tr></tbody></table><p><a href="https://devguide.python.org/versions/">Official lifecycle</a> · <a href="https://www.python.org/downloads/">Download Python</a> · <a href="https://docs.python.org/3/library/">Standard library documentation</a></p><h2>Getting started</h2><pre><code>python --version
+python -m venv .venv</code></pre><p>On Windows, use <code>.venv\Scripts\python.exe</code>; on Linux/macOS use <code>.venv/bin/python</code>. Save each example to its own .py file and run it with the selected interpreter. Replace example filenames with your own test files. Do not use unsupported runtimes for new production deployments.</p><article class="guide-card"><h2>Python version</h2><p><strong>Compatibility:</strong> Python 3.11–3.15 · All</p><pre><code>import sys
+print(sys.version)
+print(sys.executable)</code></pre><p>Identify the running interpreter.</p></article><article class="guide-card"><h2>Operating system</h2><p><strong>Compatibility:</strong> Python 3.11–3.15 · All</p><pre><code>import platform
+print(platform.system(), platform.release(), platform.machine())</code></pre><p>Reports platform information.</p></article><article class="guide-card"><h2>Disk capacity</h2><p><strong>Compatibility:</strong> Python 3.11–3.15 · All</p><pre><code>import shutil
+from pathlib import Path
+usage = shutil.disk_usage(Path.home())
+print(f'Free GiB: {usage.free / 2**30:.2f}')</code></pre><p>Read-only disk usage.</p></article><article class="guide-card"><h2>Directory inventory</h2><p><strong>Compatibility:</strong> Python 3.11–3.15 · All</p><pre><code>from pathlib import Path
+for p in Path.home().iterdir():
+    print(p.name)</code></pre><p>Lists immediate entries only.</p></article><article class="guide-card"><h2>File checksum</h2><p><strong>Compatibility:</strong> Python 3.11–3.15 · All</p><pre><code>import hashlib
+from pathlib import Path
+with Path('example.zip').open('rb') as f:
+    print(hashlib.file_digest(f, 'sha256').hexdigest())</code></pre><p>Requires an existing example.zip. Compare with trusted checksum.</p></article><article class="guide-card"><h2>CSV reading</h2><p><strong>Compatibility:</strong> Python 3.11–3.15 · All</p><pre><code>import csv
+with open('example.csv', encoding='utf-8-sig', newline='') as f:
+    for row in csv.DictReader(f):
+        print(row)</code></pre><p>Requires an existing CSV with headers.</p></article><article class="guide-card"><h2>CSV creation</h2><p><strong>Compatibility:</strong> Python 3.11–3.15 · All</p><pre><code>import csv
+with open('report.csv', 'x', newline='', encoding='utf-8') as f:
+    w = csv.writer(f)
+    w.writerow(['Name', 'Status'])
+    w.writerow(['Example', 'OK'])</code></pre><p>Exclusive creation avoids overwriting existing files.</p></article><article class="guide-card"><h2>JSON</h2><p><strong>Compatibility:</strong> Python 3.11–3.15 · All</p><pre><code>import json
+print(json.dumps({'status': 'OK', 'count': 3}, indent=2))</code></pre><p>Serializes example data.</p></article><article class="guide-card"><h2>DNS resolution</h2><p><strong>Compatibility:</strong> Python 3.11–3.15 · All</p><pre><code>import socket
+print(socket.getaddrinfo('example.com', 443, type=socket.SOCK_STREAM))</code></pre><p>Requires working DNS.</p></article><article class="guide-card"><h2>TCP connectivity</h2><p><strong>Compatibility:</strong> Python 3.11–3.15 · All</p><pre><code>import socket
+with socket.create_connection(('example.com', 443), timeout=5):
+    print('TCP connected')</code></pre><p>One authorized connectivity check; not a TLS or HTTP test.</p></article><article class="guide-card"><h2>HTTPS status</h2><p><strong>Compatibility:</strong> Python 3.11–3.15 · All</p><pre><code>from urllib.request import urlopen
+with urlopen('https://example.com', timeout=10) as response:
+    print(response.status)</code></pre><p>Uses default TLS certificate verification.</p></article><article class="guide-card"><h2>Logging</h2><p><strong>Compatibility:</strong> Python 3.11–3.15 · All</p><pre><code>import logging
+logging.basicConfig(level=logging.INFO)
+logging.info('Example health check completed')</code></pre><p>Avoid logging passwords or tokens.</p></article><article class="guide-card"><h2>Time zones</h2><p><strong>Compatibility:</strong> Python 3.11–3.15 · All; IANA timezone data required</p><pre><code>from datetime import datetime
+from zoneinfo import ZoneInfo
+print(datetime.now(ZoneInfo('Asia/Qatar')).isoformat())</code></pre><p>Windows may need the tzdata package.</p></article><article class="guide-card"><h2>SQLite</h2><p><strong>Compatibility:</strong> Python 3.11–3.15 · All</p><pre><code>import sqlite3
+with sqlite3.connect(':memory:') as db:
+    db.execute('CREATE TABLE demo (name TEXT)')
+    db.execute('INSERT INTO demo VALUES (?)', ('Example',))
+    print(db.execute('SELECT name FROM demo').fetchall())</code></pre><p>In-memory database; parameterized SQL.</p></article><article class="guide-card"><h2>Regular expressions</h2><p><strong>Compatibility:</strong> Python 3.11–3.15 · All</p><pre><code>import re
+text = 'DISM error 0x800F0915'
+print(re.findall(r'0x[0-9A-Fa-f]{8}', text))</code></pre><p>Extracts hexadecimal error codes.</p></article><article class="guide-card"><h2>Exception handling</h2><p><strong>Compatibility:</strong> Python 3.11–3.15 · All</p><pre><code>from pathlib import Path
+try:
+    print(Path('example.txt').read_text(encoding='utf-8'))
+except OSError as exc:
+    print(type(exc).__name__)</code></pre><p>Handles file access failures.</p></article><article class="guide-card"><h2>Temporary directory</h2><p><strong>Compatibility:</strong> Python 3.11–3.15 · All</p><pre><code>from tempfile import TemporaryDirectory
+from pathlib import Path
+with TemporaryDirectory() as folder:
+    p = Path(folder) / 'sample.txt'
+    p.write_text('example', encoding='utf-8')
+    print(p.read_text(encoding='utf-8'))</code></pre><p>Only the temporary workspace is cleaned up.</p></article><article class="guide-card"><h2>Command arguments</h2><p><strong>Compatibility:</strong> Python 3.11–3.15 · All</p><pre><code>import argparse
+p = argparse.ArgumentParser()
+p.add_argument('--name', default='Example')
+args = p.parse_args()
+print(args.name)</code></pre><p>Run as a script with --name.</p></article><article class="guide-card"><h2>Environment configuration</h2><p><strong>Compatibility:</strong> Python 3.11–3.15 · All</p><pre><code>import os
+print('API configured:', bool(os.environ.get('API_TOKEN')))</code></pre><p>Checks presence without printing secret values.</p></article><article class="guide-card"><h2>Subprocess</h2><p><strong>Compatibility:</strong> Python 3.11–3.15 · All</p><pre><code>import subprocess
+import sys
+subprocess.run([sys.executable, '--version'], check=True, timeout=10)</code></pre><p>Uses argument list rather than shell interpolation.</p></article><article class="guide-card"><h2>Unit test</h2><p><strong>Compatibility:</strong> Python 3.11–3.15 · All</p><pre><code>import unittest
+class TestExample(unittest.TestCase):
+    def test_total(self):
+        self.assertEqual(sum([1, 2, 3]), 6)
+if __name__ == '__main__':
+    unittest.main()</code></pre><p>Runnable standard-library test.</p></article><article class="guide-card"><h2>Windows PowerShell bridge</h2><p><strong>Compatibility:</strong> Python 3.11–3.15 · Windows with Windows PowerShell 5.1</p><pre><code>import subprocess
+subprocess.run(['powershell.exe', '-NoProfile', '-Command', 'Get-Service -Name Spooler'], check=True, timeout=15)</code></pre><p>Read-only printer service query.</p></article><p><a href="/powershell-recipes/">PowerShell recipes</a> · <a href="/video-tutorials/">Video tutorials</a></p></main></body></html>
