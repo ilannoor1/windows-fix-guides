@@ -8,6 +8,8 @@ import re
 
 # Candidate RSS endpoints; connectivity must be verified in CI.
 FEEDS = [
+ ("Microsoft 365 Blog", "Microsoft", "https://www.microsoft.com/en-us/microsoft-365/blog/feed/", {"www.microsoft.com"}),
+ ("Microsoft Windows IT Pro", "Microsoft", "https://techcommunity.microsoft.com/t5/s/gxcuf89792/rss/board?board.id=Windows10Blog", {"techcommunity.microsoft.com"}),
  ("WhatsApp / Meta Newsroom", "Meta", "https://about.fb.com/news/category/whatsapp/feed/", {"about.fb.com"}),
  ("Windows Blog", "Microsoft", "https://blogs.windows.com/feed/", {"blogs.windows.com"}),
  ("Microsoft Security", "Microsoft", "https://www.microsoft.com/en-us/security/blog/feed/", {"www.microsoft.com"}),
@@ -46,6 +48,14 @@ def main():
                 item["youtube_title_draft"] = item["title"] + " | What you need to know"
                 item["thumbnail_draft"] = "WHATSAPP UPDATE" if "WhatsApp" in name else publisher.upper() + " UPDATE"
                 item["video_plan"] = ["Show original vendor announcement and date", "Identify affected version from vendor documentation", "Demonstrate only documented settings on a test device", "Capture before and after evidence", "Explain limitations and rollback"]
+                item["editorial_requirements"] = {
+                    "what_changed": "Identify the exact new feature, option, fix or vulnerability from the original announcement.",
+                    "affected_products": "Verify product, version, platform and rollout availability.",
+                    "how_to_use": "Verify exact menu path or vendor-documented remediation; never invent steps.",
+                    "security": "Verify CVE, severity, impact and mitigation when applicable.",
+                    "evidence": item["url"],
+                    "publication_gate": "Do not publish until these details are verified against the original source."
+                }
                 item["video_length_minutes"] = "5–8"
                 item["powershell_read_only"] = ["Get-ComputerInfo | Select-Object WindowsProductName, WindowsVersion, OsBuildNumber"] if publisher == "Microsoft" else []
                 kb = re.search(r"\bKB(\d{6,8})\b", item["title"], re.I)
