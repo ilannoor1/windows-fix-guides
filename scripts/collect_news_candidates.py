@@ -3,6 +3,8 @@ import json
 from datetime import datetime
 from pathlib import Path
 from update_news import parse_feed, is_today, NEWS_TIMEZONE
+from urllib.parse import urlsplit
+import re
 
 # Candidate RSS endpoints; connectivity must be verified in CI.
 FEEDS = [
@@ -41,11 +43,15 @@ def main():
                 seen.add(item["url"])
                 item["published"] = item["published"].isoformat()
                 item["verification"] = "Official feed candidate; verify original page date, significance, versions and release status before publication"
-                item["youtube_title_draft"] = item["title"]
-                item["thumbnail_draft"] = "OFFICIAL TECH UPDATE"
+                item["youtube_title_draft"] = item["title"] + " | What you need to know"
+                item["thumbnail_draft"] = "WHATSAPP UPDATE" if "WhatsApp" in name else publisher.upper() + " UPDATE"
                 item["video_plan"] = ["Show original vendor announcement and date", "Identify affected version from vendor documentation", "Demonstrate only documented settings on a test device", "Capture before and after evidence", "Explain limitations and rollback"]
                 item["video_length_minutes"] = "5–8"
                 item["powershell_read_only"] = ["Get-ComputerInfo | Select-Object WindowsProductName, WindowsVersion, OsBuildNumber"] if publisher == "Microsoft" else []
+                kb = re.search(r"\\bKB(\\d{6,8})\\b", item["title"], re.I)
+                if kb and publisher == "Microsoft":
+                    item["powershell_read_only"].append("Get-HotFix -Id KB" + kb.group(1))
+                item["command_scope"] = "Read-only local inventory, not a vendor-verified fix; no PowerShell command required for mobile announcements"
                 candidates.append(item)
         except Exception as exc:
             status.append(dict(source=name,status="failed",error=str(exc)))
