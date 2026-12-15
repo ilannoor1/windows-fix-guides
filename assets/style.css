@@ -271,3 +271,32 @@ footer {
   outline-offset: 4px;
   border-radius: 8px;
 }
+
+/* UniTech LK refreshed design: preserve legacy class contracts. */
+:root{--background:#10182e;--card:#152744;--card-light:#1c3453;--text:#f5f8ff;--muted:#c5d5e8;--blue:#8bd6ff;--green:#83f5c4;--border:#3a5274;--red:#ff8290}
+body{background:radial-gradient(ellipse at 12% 0%,#34265d 0,transparent 36rem),radial-gradient(ellipse at 92% 8%,#124e68 0,transparent 40rem),linear-gradient(165deg,#10182e,#0a1424);font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+.container{width:min(1220px,92%)}
+header{background:#101b31;border-bottom:1px solid #43597b}
+.site-nav{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:10px 0}
+.site-nav a{font-size:.95rem;font-weight:600;color:#d8ecff}
+.hero{padding:50px 24px 34px;background:linear-gradient(120deg,#282c60,#124c66);border:1px solid #52688a;border-radius:22px;margin:24px 0}
+h1{letter-spacing:-.035em}h2{color:#a2f4d0;line-height:1.3}
+section{background:linear-gradient(145deg,#14243c,#192e49);border-radius:18px}
+.guide-card{border-top:4px solid #66c8fa;box-shadow:0 8px 22px #0002;overflow-wrap:anywhere}
+.guide-card:nth-child(4n+2){border-top-color:#b5a0ff}
+.guide-card:nth-child(4n+3){border-top-color:#63e6b5}
+.guide-card:nth-child(4n+4){border-top-color:#ffd188}
+.button{background:#2478bc;color:#fff;border:1px solid #60b9ed;border-radius:10px}
+.button:hover{background:#195b95}
+.warning{border-left-color:#ffb26e}
+pre,.command{color:#a5f5cb;border-left-color:#63e6b5}
+.site-search{width:100%;padding:14px;border:1px solid #7a9dbd;border-radius:10px;background:#0e1b30;color:white;font:inherit}
+.site-search::placeholder{color:#c5d5e8}
+.search-result{padding:10px 0;border-bottom:1px solid var(--border)}
+.site-links{display:flex;flex-wrap:wrap;gap:10px 20px;justify-content:center}
+table{display:block;overflow-x:auto;border-collapse:collapse;max-width:100%}
+th,td{padding:10px;border:1px solid var(--border);text-align:left}th{background:#234261}
+.article-meta{color:var(--muted);font-size:.95rem}
+@media(min-width:1000px){.guide-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:700px){.hero{padding:28px 16px}.site-nav{gap:8px 12px}.button{max-width:100%;white-space:normal}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
