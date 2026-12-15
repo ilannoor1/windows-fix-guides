@@ -594,4 +594,13 @@
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
+  <url><loc>https://unitechlk.com/languages/en/storage/</loc></url>
+  <url><loc>https://unitechlk.com/languages/ar/storage/</loc></url>
+  <url><loc>https://unitechlk.com/languages/hi/storage/</loc></url>
+  <url><loc>https://unitechlk.com/languages/ta/storage/</loc></url>
+  <url><loc>https://unitechlk.com/languages/si/storage/</loc></url>
+  <url><loc>https://unitechlk.com/languages/de/storage/</loc></url>
+  <url><loc>https://unitechlk.com/languages/fr/storage/</loc></url>
+  <url><loc>https://unitechlk.com/languages/es/storage/</loc></url>
+  <url><loc>https://unitechlk.com/languages/pt/storage/</loc></url>
 </urlset>
