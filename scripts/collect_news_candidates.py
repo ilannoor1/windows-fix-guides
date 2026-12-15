@@ -12,13 +12,13 @@ FEEDS = [
  ("Windows Blog", "Microsoft", "https://blogs.windows.com/feed/", {"blogs.windows.com"}),
  ("Microsoft Security", "Microsoft", "https://www.microsoft.com/en-us/security/blog/feed/", {"www.microsoft.com"}),
  ("Apple Newsroom", "Apple", "https://www.apple.com/newsroom/rss-feed.rss", {"www.apple.com"}),
- ("Android Developers", "Google", "https://android-developers.googleblog.com/feeds/posts/default", {"android-developers.googleblog.com","android-developers.blogspot.com"}),
- ("Debian Security", "Debian", "https://www.debian.org/security/dsa.rdf", {"www.debian.org"}),
- ("Samsung Newsroom", "Samsung", "https://news.samsung.com/global/feed", {"news.samsung.com"}),
- ("Cisco Security", "Cisco", "https://sec.cloudapps.cisco.com/security/center/psirtrss20/CiscoSecurityAdvisory.xml", {"sec.cloudapps.cisco.com","tools.cisco.com","www.cisco.com"}),
 ]
 # These portals need dedicated lifecycle adapters; do not claim they are monitored.
 REVIEW_PORTALS = [
+ "https://android-developers.googleblog.com/",
+ "https://www.debian.org/security/",
+ "https://news.samsung.com/global/",
+ "https://sec.cloudapps.cisco.com/security/center/",
  "https://blog.whatsapp.com/",
  "https://learn.microsoft.com/lifecycle/",
  "https://www.cisco.com/c/en/us/products/eos-eol-listing.html",
