@@ -237,10 +237,7 @@ def load_state() -> dict:
 
     except Exception:
 
-        return {
-            "initialized": False,
-            "seen": [],
-        }
+        raise ValueError('Invalid news state file; restore from Git history')
 
 
 def save_state(state: dict) -> None:
@@ -402,15 +399,7 @@ def parse_feed(source: dict) -> list[dict]:
             },
         )
 
-        published_raw = child_text(
-            element,
-            {
-                "pubdate",
-                "published",
-                "updated",
-                "date",
-            },
-        )
+        published_raw = next((child_text(element, {field}) for field in ("pubdate", "published", "date", "updated") if child_text(element, {field})), "")
 
         if not title or not url:
             continue
