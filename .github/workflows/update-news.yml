@@ -18,6 +18,9 @@ concurrency:
 jobs:
 
   update-news:
+    if: github.ref == 'refs/heads/main'
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
     runs-on: ubuntu-latest
 
     outputs:
@@ -42,11 +45,21 @@ jobs:
         run: |
           python scripts/update_news.py
 
+      - name: Collect official news candidates
+        run: python scripts/collect_news_candidates.py
+        continue-on-error: true
+
+      - name: Upload editorial candidates
+        uses: actions/upload-artifact@v4
+        with:
+          name: news-review
+          path: news-review.json
+
       - name: Check for generated changes
         id: changes
         shell: bash
         run: |
-          if [[ -n "$(git status --porcelain)" ]]; then
+          if [[ -n "$(git status --porcelain -- news/ sitemap.xml)" ]]; then
             echo "changed=true" >> "$GITHUB_OUTPUT"
           else
             echo "changed=false" >> "$GITHUB_OUTPUT"
