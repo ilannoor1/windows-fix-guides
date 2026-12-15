@@ -15,7 +15,7 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 
 NEWS_TIMEZONE = ZoneInfo('Asia/Qatar')
-from urllib.parse import urlparse
+from urllib.parse import urlparse, urlsplit, urlunsplit, parse_qsl, urlencode
 
 
 SITE_URL = "https://unitechlk.com"
@@ -399,7 +399,7 @@ def parse_feed(source: dict) -> list[dict]:
             },
         )
 
-        published_raw = next((child_text(element, {field}) for field in ("pubdate", "published", "date", "updated") if child_text(element, {field})), "")
+        published_raw = next((child_text(element, {field}) for field in ("pubdate", "published", "date", "issued", "updated") if child_text(element, {field})), "")
 
         if not title or not url:
             continue
@@ -419,6 +419,9 @@ def parse_feed(source: dict) -> list[dict]:
 
             continue
 
+        parts = urlsplit(url)
+        query = urlencode([(k,v) for k,v in parse_qsl(parts.query, keep_blank_values=True) if not k.lower().startswith(("utm_", "vs_")) and k.lower() not in {"fbclid", "gclid"}])
+        url = urlunsplit((parts.scheme, parts.netloc, parts.path, query, ""))
         published = parse_date(published_raw)
         if published is None:
             log('Skipped article with unverified date: ' + url)
