@@ -9,7 +9,6 @@ import re
 # Candidate RSS endpoints; connectivity must be verified in CI.
 FEEDS = [
  ("Microsoft 365 Blog", "Microsoft", "https://www.microsoft.com/en-us/microsoft-365/blog/feed/", {"www.microsoft.com"}),
- ("Microsoft Windows IT Pro", "Microsoft", "https://techcommunity.microsoft.com/t5/s/gxcuf89792/rss/board?board.id=Windows10Blog", {"techcommunity.microsoft.com"}),
  ("WhatsApp / Meta Newsroom", "Meta", "https://about.fb.com/news/category/whatsapp/feed/", {"about.fb.com"}),
  ("Windows Blog", "Microsoft", "https://blogs.windows.com/feed/", {"blogs.windows.com"}),
  ("Microsoft Security", "Microsoft", "https://www.microsoft.com/en-us/security/blog/feed/", {"www.microsoft.com"}),
@@ -17,6 +16,7 @@ FEEDS = [
 ]
 # These portals need dedicated lifecycle adapters; do not claim they are monitored.
 REVIEW_PORTALS = [
+ "https://techcommunity.microsoft.com/category/windows/blog/windows-itpro-blog",
  "https://android-developers.googleblog.com/",
  "https://www.debian.org/security/",
  "https://news.samsung.com/global/",
