@@ -57,9 +57,61 @@ jobs:
           git add news/
           git commit -m "Update dated official news links"
           git push origin HEAD:main
-  build-pages:
+  pages-plan:
     needs: update-news
     if: needs.update-news.outputs.changed == 'true' || github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: read
+    outputs:
+      mode: ${{ steps.mode.outputs.mode }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: main
+          persist-credentials: false
+      - name: Select exactly one publishing route
+        id: mode
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mode="$(gh api "repos/$GITHUB_REPOSITORY/pages" | python3 scripts/pages_publish_route.py mode)"
+          echo "mode=$mode" >> "$GITHUB_OUTPUT"
+          echo "Pages publishing source: $mode"
+          echo "Pages publishing source: $mode" >> "$GITHUB_STEP_SUMMARY"
+  request-branch-build:
+    needs: pages-plan
+    if: needs.pages-plan.outputs.mode == 'legacy' && github.event_name != 'push'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: main
+          persist-credentials: false
+      - name: Request branch build only when revision needs publication
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          target="$(git rev-parse HEAD)"
+          latest="$(gh api "repos/$GITHUB_REPOSITORY/pages/builds/latest")"
+          needed="$(printf '%s' "$latest" | python3 scripts/pages_publish_route.py branch-build-needed --target "$target")"
+          if [[ "$needed" == "yes" ]]; then
+            gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds" --jq '.status'
+            echo "Requested a GitHub-managed Pages build for $target."
+          else
+            echo "The current revision already has a successful or pending branch build."
+          fi
+  # On a normal push in legacy mode, GitHub itself publishes the branch.
+  # Never run the custom deploy action in legacy mode.
+  build-pages:
+    needs: pages-plan
+    if: needs.pages-plan.outputs.mode == 'workflow'
     runs-on: ubuntu-latest
     permissions:
       contents: read
