@@ -1,0 +1,39 @@
+name: Audit website pipeline (read only)
+on:
+  workflow_dispatch:
+    inputs:
+      live:
+        description: "Also check the public live website"
+        required: true
+        type: boolean
+        default: false
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+      - name: Test diagnostic checks
+        run: python -m unittest discover -s tests -p "test_website_audit.py" -v
+      - name: Audit website source and optional live checks
+        env:
+          CHECK_LIVE: ${{ inputs.live }}
+        run: |
+          args=()
+          if [[ "$CHECK_LIVE" == "true" ]]; then args+=(--live); fi
+          python scripts/diagnostics/audit_website.py "${args[@]}" --output "$RUNNER_TEMP/website-audit.json"
+      - name: Retain the full gate-by-gate report even after a failure
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: website-audit
+          path: ${{ runner.temp }}/website-audit.json
+          if-no-files-found: warn
+          retention-days: 14
